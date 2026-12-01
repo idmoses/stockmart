@@ -1,11 +1,11 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let me = null; // signed-in profile: { id, email, full_name, role }
 const CUR = 'GHS';
 const $ = (s) => document.querySelector(s);
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => `${CUR} ${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 const ref = (prefix) => `${prefix}-${Date.now().toString(36).toUpperCase()}`;
@@ -115,11 +115,11 @@ function openAccount() {
       </form>
       <button id="modal-signout" class="btn bg-red-600 w-full py-2.5">Sign out</button>
     </div>`, async (fd) => {
-      checkPasswords(fd.get('password'), fd.get('confirm'));
-      const { error } = await sb.auth.updateUser({ password: fd.get('password') });
-      if (error) throw error;
-      toast('Password updated');
-    });
+    checkPasswords(fd.get('password'), fd.get('confirm'));
+    const { error } = await sb.auth.updateUser({ password: fd.get('password') });
+    if (error) throw error;
+    toast('Password updated');
+  });
   $('#modal-signout').onclick = () => { closeModal(); sb.auth.signOut(); };
 }
 
@@ -188,18 +188,21 @@ function init() {
   if (SUPABASE_ANON_KEY.startsWith('YOUR-')) {
     return fail('This app is not configured yet. Add your Supabase details in config.js.');
   }
-  sb.auth.onAuthStateChange(async (event, session) => {
-    try {
-      if (event === 'PASSWORD_RECOVERY') { recovering = true; return show('recovery'); }
-      if (recovering) return;
-      if (!session) { me = null; return show('auth'); }
-      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
-      await enterApp(session);
-    } catch (e) {
-      me = null;
-      show('auth');
-      fail(e);
-    }
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') { recovering = true; return show('recovery'); }
+    if (recovering) return;
+    if (!session) { me = null; return show('auth'); }
+    if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
+
+    setTimeout(async () => {
+      try {
+        await enterApp(session);
+      } catch (e) {
+        me = null;
+        show('auth');
+        fail(e);
+      }
+    }, 0);
   });
 }
 
@@ -614,7 +617,7 @@ async function stock() {
           <tr><td>${new Date(m.created_at).toLocaleString('en-GB')}</td><td class="font-semibold">${esc(m.products?.name ?? '—')}</td><td>${esc(m.movement_type)}</td>
           <td class="${m.quantity < 0 ? 'text-red-600' : 'text-[#15803D]'} font-semibold">${m.quantity > 0 ? '+' : ''}${m.quantity}</td>
           <td>${m.previous_stock}</td><td>${m.new_stock}</td><td>${esc(m.notes ?? '')}</td></tr>`).join('')
-          : empty('No stock movements yet.', 7)}</tbody>
+      : empty('No stock movements yet.', 7)}</tbody>
       </table>
     </div>`;
 
@@ -669,21 +672,21 @@ function supplierModal(s = {}) {
       <label class="block"><span class="lbl">Notes</span><textarea name="notes" rows="2" class="inp">${esc(s.notes ?? '')}</textarea></label>
       ${submitBtn('Save supplier')}
     </form>`, async (fd) => {
-      const body = {
-        name: fd.get('name').trim(),
-        company_name: fd.get('company_name') || null,
-        contact_person: fd.get('contact_person') || null,
-        phone: fd.get('phone') || null,
-        email: fd.get('email') || null,
-        address: fd.get('address') || null,
-        notes: fd.get('notes') || null,
-      };
-      if (!body.name) throw 'Supplier name is required.';
-      if (s.id) ok(await sb.from('suppliers').update(body).eq('id', s.id));
-      else ok(await sb.from('suppliers').insert(body));
-      toast('Supplier saved');
-      suppliers();
-    });
+    const body = {
+      name: fd.get('name').trim(),
+      company_name: fd.get('company_name') || null,
+      contact_person: fd.get('contact_person') || null,
+      phone: fd.get('phone') || null,
+      email: fd.get('email') || null,
+      address: fd.get('address') || null,
+      notes: fd.get('notes') || null,
+    };
+    if (!body.name) throw 'Supplier name is required.';
+    if (s.id) ok(await sb.from('suppliers').update(body).eq('id', s.id));
+    else ok(await sb.from('suppliers').insert(body));
+    toast('Supplier saved');
+    suppliers();
+  });
 }
 
 async function deleteSupplier(id) {
@@ -747,7 +750,7 @@ async function users() {
             <td>${date(u.created_at)}</td>
             <td><span class="pill ${ROLE_PILL[u.role][1]}">${ROLE_PILL[u.role][0]}</span></td>
             <td class="text-right whitespace-nowrap">${u.id === me.id ? '' :
-              `<button class="btn py-1.5 px-3 text-xs" data-act="changeRole" data-id="${u.id}" data-role="${NEXT_ROLE[u.role][0]}" data-label="${NEXT_ROLE[u.role][1]}">${NEXT_ROLE[u.role][1]}</button>`}</td>
+      `<button class="btn py-1.5 px-3 text-xs" data-act="changeRole" data-id="${u.id}" data-role="${NEXT_ROLE[u.role][0]}" data-label="${NEXT_ROLE[u.role][1]}">${NEXT_ROLE[u.role][1]}</button>`}</td>
           </tr>`).join('') : empty('No users yet.', 5)}</tbody>
       </table>
     </div>`;
@@ -760,10 +763,10 @@ function changeRole({ id, role, label }) {
       ${field('Admin password', 'admin_password', '', 'password', 'required')}
       ${submitBtn('Confirm')}
     </form>`, async (fd) => {
-      ok(await sb.rpc('set_user_role', { p_user: id, p_role: role, p_admin_password: fd.get('admin_password') }));
-      toast('Role updated');
-      users();
-    });
+    ok(await sb.rpc('set_user_role', { p_user: id, p_role: role, p_admin_password: fd.get('admin_password') }));
+    toast('Role updated');
+    users();
+  });
 }
 
 // ---------- Wiring ----------
