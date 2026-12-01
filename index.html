@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockSmart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Open Sans"', 'sans-serif'] } } } };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+  <!-- Sign in / create account / forgot password -->
+  <section id="auth" style="display:none"
+    class="min-h-screen place-items-center p-6 bg-gradient-to-br from-[#F0FDF4] to-[#F8FAFC]">
+    <div class="w-full max-w-sm">
+      <div class="text-center mb-6">
+        <div class="icon mx-auto" style="width:3.5rem;height:3.5rem;font-size:1.4rem"><i
+            class="fa-solid fa-boxes-stacked"></i></div>
+        <h1 class="text-2xl font-bold mt-4">StockSmart</h1>
+        <p class="text-sm text-slate-500">Smart Inventory &amp; Stock Management</p>
+      </div>
+
+      <div class="card">
+        <div class="tabs flex gap-1 bg-slate-100 p-1 rounded-xl mb-5">
+          <button type="button" data-tab="signin">Sign in</button>
+          <button type="button" data-tab="signup">Create account</button>
+        </div>
+
+        <form id="signin-form" data-auth="signin" class="space-y-4">
+          <label class="block"><span class="lbl">Email</span><input name="email" type="email" autocomplete="username"
+              required class="inp"></label>
+          <label class="block"><span class="lbl">Password</span><input name="password" type="password"
+              autocomplete="current-password" required class="inp"></label>
+          <button type="submit" class="btn w-full py-2.5">Sign in</button>
+          <button type="button" data-tab="forgot"
+            class="block mx-auto text-xs font-semibold text-[#15803D] hover:underline">Forgot password?</button>
+        </form>
+
+        <form id="signup-form" data-auth="signup" class="space-y-4" style="display:none">
+          <label class="block"><span class="lbl">Full name</span><input name="name" required class="inp"
+              autocomplete="name"></label>
+          <label class="block"><span class="lbl">Email</span><input name="email" type="email" autocomplete="username"
+              required class="inp"></label>
+          <label class="block"><span class="lbl">Password</span><input name="password" type="password" minlength="8"
+              autocomplete="new-password" required class="inp"></label>
+          <label class="block"><span class="lbl">Confirm password</span><input name="confirm" type="password"
+              minlength="8" autocomplete="new-password" required class="inp"></label>
+          <p class="text-xs text-slate-500">At least 8 characters. New accounts are approved by an admin before they can
+            use the app.</p>
+          <button type="submit" class="btn w-full py-2.5">Create account</button>
+        </form>
+
+        <form id="forgot-form" data-auth="forgot" class="space-y-4" style="display:none">
+          <p class="text-sm text-slate-500">Enter your email and we will send you a link to reset your password.</p>
+          <label class="block"><span class="lbl">Email</span><input name="email" type="email" autocomplete="username"
+              required class="inp"></label>
+          <button type="submit" class="btn w-full py-2.5">Send reset link</button>
+          <button type="button" data-tab="signin"
+            class="block mx-auto text-xs font-semibold text-[#15803D] hover:underline">Back to sign in</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Choose a new password (opened from the reset email) -->
+  <section id="recovery" style="display:none"
+    class="min-h-screen place-items-center p-6 bg-gradient-to-br from-[#F0FDF4] to-[#F8FAFC]">
+    <div class="w-full max-w-sm">
+      <form id="recovery-form" class="card space-y-4">
+        <div class="text-center">
+          <div class="icon mx-auto" style="width:3.5rem;height:3.5rem;font-size:1.4rem"><i class="fa-solid fa-key"></i>
+          </div>
+          <h1 class="text-xl font-bold mt-4">Set a new password</h1>
+        </div>
+        <label class="block"><span class="lbl">New password</span><input name="password" type="password" minlength="8"
+            autocomplete="new-password" required class="inp"></label>
+        <label class="block"><span class="lbl">Confirm new password</span><input name="confirm" type="password"
+            minlength="8" autocomplete="new-password" required class="inp"></label>
+        <button type="submit" class="btn w-full py-2.5">Save password</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- App shell -->
+  <div id="app" style="display:none" class="min-h-screen lg:flex">
+    <aside
+      class="bg-white border-b lg:border-b-0 lg:border-r border-slate-200 lg:w-64 lg:min-h-screen p-4 flex flex-col gap-6">
+      <div class="flex items-center gap-3 px-2">
+        <div class="icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <div>
+          <p class="font-bold text-[#14532D] leading-tight">StockSmart</p>
+          <p class="text-[11px] text-slate-500">Smart Inventory</p>
+        </div>
+      </div>
+      <nav class="flex lg:flex-col gap-1 overflow-x-auto">
+        <a class="nav-link" data-nav="dashboard" href="#dashboard"><i
+            class="fa-solid fa-chart-line w-5"></i>Analytics</a>
+        <a class="nav-link" data-nav="products" href="#products"><i class="fa-solid fa-cube w-5"></i>Products</a>
+        <a class="nav-link" data-nav="sales" href="#sales"><i class="fa-solid fa-cash-register w-5"></i>Sales</a>
+        <a class="nav-link" data-nav="purchases" href="#purchases"><i
+            class="fa-solid fa-truck-ramp-box w-5"></i>Purchases</a>
+        <a class="nav-link" data-nav="stock" href="#stock"><i class="fa-solid fa-warehouse w-5"></i>Stock</a>
+        <a class="nav-link" data-nav="suppliers" href="#suppliers"><i
+            class="fa-solid fa-address-book w-5"></i>Suppliers</a>
+        <a class="nav-link" data-nav="users" href="#users" id="nav-users" style="display:none"><i
+            class="fa-solid fa-user-shield w-5"></i>Users</a>
+      </nav>
+      <div class="mt-auto flex items-center justify-between gap-2 text-sm">
+        <button id="user-email" type="button" title="My account" class="truncate text-slate-500"></button>
+        <button id="logout" type="button" class="text-red-600 font-semibold whitespace-nowrap">Logout</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-8 min-w-0">
+      <div id="view"></div>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" style="display:none" class="fixed inset-0 bg-slate-900/40 place-items-center p-4 z-50">
+    <div class="card w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h2 id="modal-title" class="font-semibold text-lg"></h2>
+        <button id="modal-close" type="button" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
